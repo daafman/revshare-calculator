@@ -138,7 +138,7 @@ function calculate() {
     );
 
     const revshare = getNumber(
-        elements.revshare, 0, 50
+        elements.revshare, 15, 50
     );
 
 
