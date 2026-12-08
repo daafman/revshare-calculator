@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="color-scheme" content="light dark">
+
+    <title>RevShare Calculator</title>
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<main class="container">
+
+    <h1>Потенциальный доход партнёра</h1>
+
+    <div class="card">
+
+        <!-- Основной показатель -->
+
+        <section class="summary">
+
+            <div class="label">
+                Расчётный доход партнёра по RevShare
+            </div>
+
+            <div class="main-income" id="partnerIncome">
+                $6,075
+            </div>
+
+            <div class="description">
+                Гипотетический сценарий, не прогноз дохода
+            </div>
+
+        </section>
+
+        <hr>
+
+        <!-- Статистика -->
+
+        <section class="statistics">
+
+            <div class="stat-item">
+                <div class="label">
+                    Подписчики канала
+                </div>
+
+                <div class="stat-value" id="totalSubscribers">
+                    1 629
+                </div>
+            </div>
+
+            <div class="stat-item">
+                <div class="label">
+                    Активные клиенты
+                </div>
+
+                <div class="stat-value" id="activeClients">
+                    81
+                </div>
+            </div>
+
+            <div class="stat-item">
+                <div class="label">
+                    Суммарные проигрыши
+                </div>
+
+                <div class="stat-value" id="totalLoss">
+                    $24,300
+                </div>
+            </div>
+
+            <div class="stat-item">
+                <div class="label">
+                    Доход с одного клиента
+                </div>
+
+                <div class="stat-value" id="incomePerClient">
+                    $75
+                </div>
+            </div>
+
+        </section>
+
+        <hr>
+
+        <!-- Параметры расчёта -->
+
+        <section class="parameters">
+
+            <h2>Параметры расчёта</h2>
+
+            <div class="form-group">
+
+                <label for="subscribers">
+                    Количество подписчиков
+                </label>
+
+                <input
+                    type="number"
+                    id="subscribers"
+                    value="1629"
+                    min="0"
+                    max="1000000000"
+                    step="1"
+                    inputmode="numeric"
+                >
+
+            </div>
+
+            <div class="form-group">
+
+                <div class="range-header">
+
+                    <label for="conversion">
+                        Конверсия в активных клиентов
+                    </label>
+
+                    <span id="conversionValue">5%</span>
+
+                </div>
+
+                <input
+                    type="range"
+                    id="conversion"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="5"
+                >
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="clientLoss">
+                    Проигрыш одного клиента ($)
+                </label>
+
+                <input
+                    type="number"
+                    id="clientLoss"
+                    value="300"
+                    min="0"
+                    max="100000000"
+                    step="0.01"
+                    inputmode="decimal"
+                >
+
+            </div>
+
+            <div class="form-group">
+
+                <div class="range-header">
+
+                    <label for="revshare">
+                        RevShare
+                    </label>
+
+                    <span id="revshareValue">25%</span>
+
+                </div>
+
+                <input
+                    type="range"
+                    id="revshare"
+                    min="0"
+                    max="50"
+                    step="1"
+                    value="25"
+                >
+
+            </div>
+
+        </section>
+
+        <hr>
+
+        <!-- Распределение дохода -->
+
+        <section class="distribution">
+
+            <div class="label">
+                Распределение расчётной суммы
+            </div>
+
+            <div class="distribution-bar">
+
+                <div
+                    class="partner-bar"
+                    id="partnerBar">
+                </div>
+
+                <div
+                    class="company-bar"
+                    id="companyBar">
+                </div>
+
+            </div>
+
+            <div class="distribution-legend">
+
+                <div class="legend-item">
+
+                    <span class="dot partner-dot"></span>
+
+                    <span id="partnerLegend">
+                        Партнёр — $6,075
+                    </span>
+
+                </div>
+
+                <div class="legend-item">
+
+                    <span class="dot company-dot"></span>
+
+                    <span id="companyLegend">
+                        Компания — $18,225
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- Формула расчёта -->
+
+    <section class="calculation-card">
+
+        <h2>Итого по заданным параметрам</h2>
+
+        <div class="formula" id="formula">
+            81 × $300 × 25% = $6,075
+        </div>
+
+        <p class="disclaimer">
+            Количество клиентов округляется вниз.
+            Расчёт является гипотетическим сценарием
+            и не гарантирует получение дохода.
+        </p>
+
+        <p class="disclaimer">
+            Переход по ссылке не равен FTD,
+            депозит не равен проигрышу,
+            а RevShare может рассчитываться от NGR
+            с учётом дополнительных вычетов.
+            Фактический доход определяется условиями
+            партнёрской программы.
+        </p>
+
+    </section>
+
+    <!-- Сброс параметров -->
+
+    <button class="reset-button" id="resetButton">
+        Сбросить параметры
+    </button>
+
+    <footer>
+        RevShare Calculator · v1.0
+    </footer>
+
+</main>
+
+<script src="app.js"></script>
+
+</body>
+</html>
