@@ -1,7 +1,9 @@
 
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
+
     <meta charset="UTF-8">
 
     <meta name="viewport"
@@ -14,6 +16,7 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
     <link rel="stylesheet" href="style.css?v=1.2.0">
+
 </head>
 
 <body>
@@ -28,12 +31,28 @@
 
         <section class="summary">
 
-            <div class="label">
-                Расчётный доход партнёра по RevShare
-            </div>
+            <div class="summary-header">
 
-            <div class="main-income" id="partnerIncome">
-                $6,075
+                <div class="summary-content">
+
+                    <div class="label">
+                        Расчётный доход партнёра по RevShare
+                    </div>
+
+                    <div class="main-income" id="partnerIncome">
+                        $15,000
+                    </div>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="action-button action-button-green"
+                    disabled
+                >
+                    Регистрация
+                </button>
+
             </div>
 
             <div class="description">
@@ -49,36 +68,43 @@
         <section class="statistics">
 
             <div class="stat-item">
+
                 <div class="label">
                     Подписчики канала
                 </div>
 
                 <div class="stat-value" id="totalSubscribers">
-                    1 629
+                    2 000
                 </div>
+
             </div>
 
             <div class="stat-item">
+
                 <div class="label">
                     Активные клиенты
                 </div>
 
                 <div class="stat-value" id="activeClients">
-                    81
+                    200
                 </div>
+
             </div>
 
             <div class="stat-item">
+
                 <div class="label">
                     Суммарные проигрыши
                 </div>
 
                 <div class="stat-value" id="totalLoss">
-                    $24,300
+                    $60,000
                 </div>
+
             </div>
 
             <div class="stat-item">
+
                 <div class="label">
                     Доход с одного клиента
                 </div>
@@ -86,6 +112,7 @@
                 <div class="stat-value" id="incomePerClient">
                     $75
                 </div>
+
             </div>
 
         </section>
@@ -97,6 +124,8 @@
         <section class="parameters">
 
             <h2>Параметры расчёта</h2>
+
+            <!-- Количество подписчиков -->
 
             <div class="form-group">
 
@@ -115,6 +144,8 @@
                 >
 
             </div>
+
+            <!-- Конверсия -->
 
             <div class="form-group">
 
@@ -139,6 +170,8 @@
 
             </div>
 
+            <!-- Проигрыш одного клиента -->
+
             <div class="form-group">
 
                 <label for="clientLoss">
@@ -156,6 +189,8 @@
                 >
 
             </div>
+
+            <!-- RevShare -->
 
             <div class="form-group">
 
@@ -184,7 +219,7 @@
 
         <hr>
 
-        <!-- Распределение дохода -->
+        <!-- Распределение расчётной суммы -->
 
         <section class="distribution">
 
@@ -213,7 +248,7 @@
                     <span class="dot partner-dot"></span>
 
                     <span id="partnerLegend">
-                        Партнёр — $6,075
+                        Партнёр — $15,000
                     </span>
 
                 </div>
@@ -223,7 +258,7 @@
                     <span class="dot company-dot"></span>
 
                     <span id="companyLegend">
-                        Компания — $18,225
+                        Компания — $45,000
                     </span>
 
                 </div>
@@ -234,14 +269,14 @@
 
     </div>
 
-    <!-- Формула расчёта -->
+    <!-- Итоговая формула -->
 
     <section class="calculation-card">
 
         <h2>Итого по заданным параметрам</h2>
 
         <div class="formula" id="formula">
-            81 × $300 × 25% = $6,075
+            200 × $300 × 25% = $15,000
         </div>
 
         <p class="disclaimer">
@@ -261,14 +296,31 @@
 
     </section>
 
+    <!-- Связь со службой поддержки -->
+
+    <a
+        href="https://t.me/USERNAME"
+        class="action-button action-button-blue action-button-full"
+        target="_blank"
+        rel="noopener noreferrer"
+    >
+        Написать менеджеру
+    </a>
+
     <!-- Сброс параметров -->
 
-    <button class="reset-button" id="resetButton">
+    <button
+        type="button"
+        class="reset-button"
+        id="resetButton"
+    >
         Сбросить параметры
     </button>
 
+    <!-- Версия приложения -->
+
     <footer>
-        RevShare Calculator · v1.1.0
+        RevShare Calculator · v1.2.0
     </footer>
 
 </main>
@@ -276,4 +328,5 @@
 <script src="app.js?v=1.2.0"></script>
 
 </body>
+
 </html>
