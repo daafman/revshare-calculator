@@ -16,8 +16,8 @@ if (tg) {
 // ========================================
 
 const DEFAULT_VALUES = {
-    subscribers: 1629,
-    conversion: 5,
+    subscribers: 2000,
+    conversion: 10,
     clientLoss: 300,
     revshare: 25
 };
