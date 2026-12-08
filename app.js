@@ -1,35 +1,37 @@
 
+"use strict";
+
 // ========================================
-// Telegram Mini App
+// RevShare Calculator — v2.0.0
 // ========================================
+
+const APP_VERSION = "2.0.0";
 
 const tg = window.Telegram?.WebApp;
 
-if (tg) {
-    tg.ready();
-    tg.expand();
-}
-
+const isTelegram = Boolean(
+    tg && (
+        tg.initData ||
+        (tg.platform && tg.platform !== "unknown")
+    )
+);
 
 // ========================================
-// Начальные параметры
+// Default values
 // ========================================
 
-const DEFAULT_VALUES = {
+const DEFAULT_VALUES = Object.freeze({
     subscribers: 2000,
     conversion: 10,
     clientLoss: 300,
     revshare: 25
-};
-
+});
 
 // ========================================
-// Элементы интерфейса
+// DOM elements
 // ========================================
 
 const elements = {
-
-    // Поля ввода
 
     subscribers: document.getElementById("subscribers"),
 
@@ -39,13 +41,9 @@ const elements = {
 
     revshare: document.getElementById("revshare"),
 
-    // Значения ползунков
-
     conversionValue: document.getElementById("conversionValue"),
 
     revshareValue: document.getElementById("revshareValue"),
-
-    // Статистика
 
     partnerIncome: document.getElementById("partnerIncome"),
 
@@ -57,51 +55,151 @@ const elements = {
 
     incomePerClient: document.getElementById("incomePerClient"),
 
-    // Диаграмма
-
     partnerBar: document.getElementById("partnerBar"),
 
     companyBar: document.getElementById("companyBar"),
+
+    distributionBar: document.getElementById("distributionBar"),
 
     partnerLegend: document.getElementById("partnerLegend"),
 
     companyLegend: document.getElementById("companyLegend"),
 
-    // Дополнительные элементы
-
     formula: document.getElementById("formula"),
 
-    resetButton: document.getElementById("resetButton")
+    resetButton: document.getElementById("resetButton"),
+
+    registrationButton: document.getElementById("registrationButton"),
+
+    managerButton: document.getElementById("managerButton")
 };
 
-
 // ========================================
-// Форматирование чисел
+// Telegram API
 // ========================================
 
-function formatNumber(value) {
+function telegramCall(callback) {
 
-    return new Intl.NumberFormat("ru-RU", {
-        maximumFractionDigits: 0
-    }).format(value);
+    if (!isTelegram) {
+        return false;
+    }
 
+    try {
+        callback();
+        return true;
+    } catch (error) {
+        console.warn("Telegram API:", error);
+        return false;
+    }
 }
 
+// ========================================
+// Theme
+// ========================================
 
-function formatCurrency(value) {
+const systemTheme = window.matchMedia(
+    "(prefers-color-scheme: dark)"
+);
 
-    return new Intl.NumberFormat("en-US", {
+function applyTheme() {
+
+    const theme = isTelegram
+        ? (tg.colorScheme === "dark" ? "dark" : "light")
+        : (systemTheme.matches ? "dark" : "light");
+
+    document.documentElement.dataset.theme = theme;
+
+    const background = theme === "dark"
+        ? "#081c36"
+        : "#edf4fa";
+
+    if (isTelegram) {
+
+        if (tg.isVersionAtLeast?.("6.1")) {
+
+            telegramCall(() => {
+                tg.setBackgroundColor(background);
+            });
+        }
+
+        if (tg.isVersionAtLeast?.("6.9")) {
+
+            telegramCall(() => {
+                tg.setHeaderColor(background);
+            });
+        }
+
+        if (tg.isVersionAtLeast?.("7.10")) {
+
+            telegramCall(() => {
+                tg.setBottomBarColor(background);
+            });
+        }
+    }
+}
+
+function initializeTelegram() {
+
+    applyTheme();
+
+    if (isTelegram) {
+
+        telegramCall(() => {
+            tg.ready();
+            tg.expand();
+        });
+
+        telegramCall(() => {
+            tg.onEvent("themeChanged", applyTheme);
+        });
+
+    } else {
+
+        if (systemTheme.addEventListener) {
+
+            systemTheme.addEventListener(
+                "change",
+                applyTheme
+            );
+
+        } else if (systemTheme.addListener) {
+
+            systemTheme.addListener(applyTheme);
+        }
+    }
+}
+
+// ========================================
+// Number formatting
+// ========================================
+
+const numberFormatter = new Intl.NumberFormat(
+    "ru-RU",
+    {
+        maximumFractionDigits: 0
+    }
+);
+
+const currencyFormatter = new Intl.NumberFormat(
+    "en-US",
+    {
         style: "currency",
         currency: "USD",
         minimumFractionDigits: 0,
         maximumFractionDigits: 2
-    }).format(value);
+    }
+);
 
+function formatNumber(value) {
+    return numberFormatter.format(value);
 }
 
+function formatCurrency(value) {
+    return currencyFormatter.format(value);
+}
 
 // ========================================
-// Проверка числовых значений
+// Validation
 // ========================================
 
 function getNumber(input, min = 0, max = Infinity) {
@@ -112,64 +210,77 @@ function getNumber(input, min = 0, max = Infinity) {
         return min;
     }
 
-    return Math.min(max, Math.max(min, value));
-
+    return Math.min(
+        max,
+        Math.max(min, value)
+    );
 }
 
+// ========================================
+// Slider progress
+// ========================================
+
+function updateSlider(slider) {
+
+    const min = Number(slider.min);
+    const max = Number(slider.max);
+    const value = Number(slider.value);
+
+    const progress = max > min
+        ? ((value - min) / (max - min)) * 100
+        : 0;
+
+    slider.style.setProperty(
+        "--progress",
+        `${progress}%`
+    );
+}
 
 // ========================================
-// Основная функция расчёта
+// Calculation
 // ========================================
 
 function calculate() {
 
-    // Получаем параметры
-
     const subscribers = Math.floor(
-        getNumber(elements.subscribers, 0, 1000000000)
+        getNumber(
+            elements.subscribers,
+            0,
+            1000000000
+        )
     );
 
     const conversion = getNumber(
-        elements.conversion, 0, 100
+        elements.conversion,
+        0,
+        100
     );
 
     const clientLoss = getNumber(
-        elements.clientLoss, 0, 100000000
+        elements.clientLoss,
+        0,
+        100000000
     );
 
     const revshare = getNumber(
-        elements.revshare, 15, 50
+        elements.revshare,
+        15,
+        50
     );
-
-
-    // Количество активных клиентов
 
     const activeClients = Math.floor(
         subscribers * conversion / 100
     );
 
-
-    // Суммарные проигрыши
-
     const totalLoss = activeClients * clientLoss;
-
-
-    // Доход партнёра
 
     const partnerIncome = totalLoss * revshare / 100;
 
-
-    // Расчётная доля компании до вычетов
-
     const companyIncome = totalLoss - partnerIncome;
-
-
-    // Доход партнёра с одного клиента
 
     const incomePerClient = clientLoss * revshare / 100;
 
-
-    // Обновляем значения ползунков
+    // Slider values
 
     elements.conversionValue.textContent =
         `${conversion}%`;
@@ -177,14 +288,15 @@ function calculate() {
     elements.revshareValue.textContent =
         `${revshare}%`;
 
+    updateSlider(elements.conversion);
+    updateSlider(elements.revshare);
 
-    // Обновляем основной показатель
+    // Main result
 
     elements.partnerIncome.textContent =
         formatCurrency(partnerIncome);
 
-
-    // Обновляем статистику
+    // Statistics
 
     elements.totalSubscribers.textContent =
         formatNumber(subscribers);
@@ -198,8 +310,7 @@ function calculate() {
     elements.incomePerClient.textContent =
         formatCurrency(incomePerClient);
 
-
-    // Обновляем диаграмму
+    // Distribution
 
     elements.partnerBar.style.width =
         totalLoss > 0 ? `${revshare}%` : "0%";
@@ -207,29 +318,29 @@ function calculate() {
     elements.companyBar.style.width =
         totalLoss > 0 ? `${100 - revshare}%` : "0%";
 
-
-    // Обновляем подписи диаграммы
-
     elements.partnerLegend.textContent =
-        `Партнёр — ${formatCurrency(partnerIncome)}`;
+        formatCurrency(partnerIncome);
 
     elements.companyLegend.textContent =
-        `Компания — ${formatCurrency(companyIncome)}`;
+        formatCurrency(companyIncome);
 
+    elements.distributionBar.setAttribute(
+        "aria-label",
+        `Партнёр: ${formatCurrency(partnerIncome)}. ` +
+        `Компания: ${formatCurrency(companyIncome)}.`
+    );
 
-    // Обновляем итоговую формулу
+    // Formula
 
     elements.formula.textContent =
         `${formatNumber(activeClients)} × ` +
         `${formatCurrency(clientLoss)} × ` +
         `${revshare}% = ` +
         `${formatCurrency(partnerIncome)}`;
-
 }
 
-
 // ========================================
-// Сброс параметров
+// Reset
 // ========================================
 
 function resetCalculator() {
@@ -248,13 +359,13 @@ function resetCalculator() {
 
     calculate();
 
-    tg?.HapticFeedback?.impactOccurred("light");
-
+    telegramCall(() => {
+        tg.HapticFeedback?.impactOccurred("light");
+    });
 }
 
-
 // ========================================
-// Обработчики событий
+// Input events
 // ========================================
 
 const inputs = [
@@ -266,57 +377,131 @@ const inputs = [
 
 inputs.forEach(input => {
 
-    input.addEventListener("input", calculate);
-
-});
-
-
-// Нормализация числовых полей после ввода
-
-elements.subscribers.addEventListener("change", () => {
-
-    elements.subscribers.value = Math.floor(
-        getNumber(elements.subscribers, 0, 1000000000)
+    input.addEventListener(
+        "input",
+        calculate
     );
-
-    calculate();
-
 });
 
-elements.clientLoss.addEventListener("change", () => {
+// Normalize subscribers
 
-    elements.clientLoss.value = getNumber(
-        elements.clientLoss, 0, 100000000
-    ).toFixed(2);
+elements.subscribers.addEventListener(
+    "change",
+    () => {
 
-    calculate();
+        elements.subscribers.value = Math.floor(
+            getNumber(
+                elements.subscribers,
+                0,
+                1000000000
+            )
+        );
 
-});
+        calculate();
+    }
+);
 
+// Normalize client loss
 
-// Кнопка сброса
+elements.clientLoss.addEventListener(
+    "change",
+    () => {
+
+        elements.clientLoss.value = getNumber(
+            elements.clientLoss,
+            0,
+            100000000
+        ).toFixed(2);
+
+        calculate();
+    }
+);
+
+// Reset button
 
 elements.resetButton.addEventListener(
     "click",
     resetCalculator
 );
 
+// Telegram haptic feedback
 
-// Тактильная обратная связь Telegram
+[
+    elements.conversion,
+    elements.revshare
+].forEach(slider => {
 
-[elements.conversion, elements.revshare].forEach(slider => {
+    slider.addEventListener(
+        "change",
+        () => {
 
-    slider.addEventListener("change", () => {
-
-        tg?.HapticFeedback?.selectionChanged();
-
-    });
-
+            telegramCall(() => {
+                tg.HapticFeedback?.selectionChanged();
+            });
+        }
+    );
 });
 
+// ========================================
+// External links
+// ========================================
+
+elements.registrationButton.addEventListener(
+    "click",
+    event => {
+
+        if (!isTelegram) {
+            return;
+        }
+
+        if (typeof tg.openLink === "function") {
+
+            const opened = telegramCall(() => {
+
+                tg.openLink(
+                    elements.registrationButton.href
+                );
+            });
+
+            if (opened) {
+                event.preventDefault();
+            }
+        }
+    }
+);
+
+elements.managerButton.addEventListener(
+    "click",
+    event => {
+
+        if (!isTelegram) {
+            return;
+        }
+
+        if (typeof tg.openTelegramLink === "function") {
+
+            const opened = telegramCall(() => {
+
+                tg.openTelegramLink(
+                    elements.managerButton.href
+                );
+            });
+
+            if (opened) {
+                event.preventDefault();
+            }
+        }
+    }
+);
 
 // ========================================
-// Первый запуск
+// Initialization
 // ========================================
+
+initializeTelegram();
 
 calculate();
+
+console.info(
+    `RevShare Calculator v${APP_VERSION}`
+);
