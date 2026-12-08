@@ -469,3 +469,90 @@ footer {
     width: 100%;
     margin-top: 16px;
 }
+
+/* Action buttons */
+
+.action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 44px;
+    padding: 12px 24px;
+
+    border: none;
+    border-radius: 12px;
+
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    text-decoration: none;
+    cursor: pointer;
+
+    transition: background 0.2s ease,
+                opacity 0.2s ease;
+}
+
+/* Green button */
+
+.action-button-green {
+    background: #16a34a;
+}
+
+.action-button-green:hover {
+    background: #15803d;
+}
+
+/* Blue button */
+
+.action-button-blue {
+    background: #229ED9;
+}
+
+.action-button-blue:hover {
+    background: #168ac0;
+}
+
+/* Full-width button */
+
+.action-button-full {
+    width: 100%;
+    margin-top: 16px;
+}
+
+/* Button interaction */
+
+.action-button:active {
+    opacity: 0.8;
+}
+
+/* Summary layout */
+
+.summary-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.summary-content {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Mobile adaptation */
+
+@media (max-width: 420px) {
+
+    .action-button {
+        font-size: 13px;
+        padding: 10px 14px;
+    }
+
+    .summary-header {
+        gap: 8px;
+    }
+}
