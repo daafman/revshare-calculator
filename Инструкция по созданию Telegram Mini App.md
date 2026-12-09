@@ -71,12 +71,6 @@ RevShare Calculator — калькулятор потенциального до
 
 После подключения в профиле бота появится кнопка запуска приложения.&#x20;
 
-[image](https://www.google.com/s2/favicons?domain=https://core.telegram.org\&sz=32)
-
-Telegram+1
-
-
-
 ## **4. Настройка кнопки меню**
 
 Отправь BotFather команду `/setmenubutton`.
